@@ -59,7 +59,9 @@ qpdfview
 # (~/Desktop/Tools/fil: KiCad's pcbnew, shapely and Pillow in one Python), and
 # Odin, SDL3 and librsvg (its PNGs) for filigree (~/Desktop/Tools/filigree: the
 # router, its GUI, CLI and MCP), and poppler's pdftotext for filigree's parts
-# library (~/Desktop/filigree: datasheets, searchable)
+# library (~/Desktop/filigree: datasheets, searchable), and gerbv (a Gerber and
+# Excellon viewer, from [puter] with its GTK 2) for checking filigree's Gerbers
+# before they go to JLCPCB
 kicad
 kicad-library
 kicad-library-3d
@@ -69,6 +71,7 @@ odin
 librsvg
 sdl3
 poppler
+gerbv
 jlcone-bin            x86_64
 # cc65's ca65 and ld65 (the 6502 assembler and linker) for console's ROMs
 # (~/Desktop/console), with odin and sdl3 above

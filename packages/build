@@ -14,9 +14,10 @@
 # labwc, its wlroots (wlroots0.20) and qps to Arch's version, still
 # patched, their release Arch's with puter's own revision after the dot (1.4
 # on Arch's 1 is puter's fourth), so it stays above Arch's and pacman never
-# swaps them back; wlrctl, qpdfview, ttf-geist and cc65 to the AUR's, with the AUR
-# recipe's checksums (read with a regex, never sourced); linux-imac to
-# Arch's linux, as far as its patches fit; JLCONE to JLCPCB's own
+# swaps them back; wlrctl, qpdfview, ttf-geist, cc65, gtk2 and gerbv to the
+# AUR's (gerbv's is behind gerbv's own release, which it stays on until the
+# AUR passes it), with the AUR recipe's checksums (read with a regex, never
+# sourced); linux-imac to Arch's linux, as far as its patches fit; JLCONE to JLCPCB's own
 # electron-updater feed, whose sha512 is the checksum; Codex (on Arch Linux
 # ARM) to OpenAI's GitHub releases; puter-apps to Qt's version and src/'s
 # commit count. A bumped copy is built; the repo isn't changed.
@@ -25,7 +26,7 @@ repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 out="$(readlink -f "${1:?usage: packages/build DIR}")"
 # Which recipes this architecture builds: JLCONE exists only for x86_64,
 # and Codex only needs building for Arch Linux ARM (Arch has it).
-recipes=(wlroots0.20 labwc qps wlrctl qpdfview ttf-geist cc65 puter-apps)
+recipes=(wlroots0.20 labwc qps wlrctl qpdfview ttf-geist cc65 gtk2 gerbv puter-apps)
 case $(uname -m) in
   x86_64) recipes+=(jlcone-bin linux-imac) ;;
   aarch64) recipes+=(openai-codex) ;;
@@ -147,9 +148,13 @@ build() { # name version
     if [[ ${want%-*} != "${own%-*}" || $name == linux-imac ]]; then sums "$name" "$dir" >>"$dir/PKGBUILD"; fi
   fi
   chown -R builder: "$dir"
-  # labwc builds against puter's wlroots (built before it), not Arch's.
+  # labwc builds against puter's wlroots (built before it), not Arch's, and
+  # gerbv against puter's gtk2 (Arch has none).
   if [[ $name == labwc ]]; then
     pacman -U --noconfirm "$out"/wlroots0.20-[0-9]*.pkg.tar.zst || return 1
+  fi
+  if [[ $name == gerbv ]]; then
+    pacman -U --noconfirm "$out"/gtk2-[0-9]*.pkg.tar.zst || return 1
   fi
   # zstd, as Arch's are (Arch Linux ARM's makepkg makes xz).
   (cd "$dir" && runuser -u builder -- env PKGEXT=.pkg.tar.zst makepkg --syncdeps --noconfirm) || return 1

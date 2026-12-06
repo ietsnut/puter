@@ -1,0 +1,35 @@
+# gerbv (from the AUR): a Gerber and Excellon viewer, for checking filigree's
+# Gerbers (~/Desktop/filigree) before they go to JLCPCB. The AUR's recipe
+# (still 2.10.0, autotools) brought up to gerbv's own release: CMake, from
+# the release's tag (git, since gerbv takes its version from git describe),
+# with aarch64.
+# AUR maintainer: envolution
+# Contributor: Thien An Dang Thanh <thienandangthanh@gmail.com>
+# Contributor: Kyle Keen <keenerd@gmail.com>
+# Contributor: Jared Casper <jaredcasper@gmail.com>
+# Contributor: Stefan Husmann <stefan-husmann@t-online.de>
+
+pkgname=gerbv
+pkgver=2.13.0
+pkgrel=1
+pkgdesc='Gerber (RS-274X) and Excellon drill file viewer'
+arch=('x86_64' 'aarch64')
+url='https://github.com/gerbv/gerbv'
+license=('GPL-2.0-only')
+depends=('gtk2' 'cairo' 'glib2' 'gettext')
+makedepends=('git' 'cmake' 'ninja')
+source=("git+https://github.com/gerbv/gerbv.git#tag=v${pkgver}")
+sha256sums=('bd37ebfcb967fb654ff0bf0e8d2d3c4c9bb2489dd692006389950055f4d1f9e7')
+
+build() {
+  cmake -B build -S gerbv -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_C_FLAGS="$CFLAGS -D_GNU_SOURCE" \
+    -DCMAKE_CXX_FLAGS="$CXXFLAGS -D_GNU_SOURCE"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}
