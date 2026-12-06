@@ -14,7 +14,7 @@
 # labwc, its wlroots (wlroots0.20) and qps to Arch's version, still
 # patched, their release Arch's with puter's own revision after the dot (1.4
 # on Arch's 1 is puter's fourth), so it stays above Arch's and pacman never
-# swaps them back; wlrctl, qpdfview and ttf-geist to the AUR's, with the AUR
+# swaps them back; wlrctl, qpdfview, ttf-geist and cc65 to the AUR's, with the AUR
 # recipe's checksums (read with a regex, never sourced); linux-imac to
 # Arch's linux, as far as its patches fit; JLCONE to JLCPCB's own
 # electron-updater feed, whose sha512 is the checksum; Codex (on Arch Linux
@@ -25,7 +25,7 @@ repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 out="$(readlink -f "${1:?usage: packages/build DIR}")"
 # Which recipes this architecture builds: JLCONE exists only for x86_64,
 # and Codex only needs building for Arch Linux ARM (Arch has it).
-recipes=(wlroots0.20 labwc qps wlrctl qpdfview ttf-geist puter-apps)
+recipes=(wlroots0.20 labwc qps wlrctl qpdfview ttf-geist cc65 puter-apps)
 case $(uname -m) in
   x86_64) recipes+=(jlcone-bin linux-imac) ;;
   aarch64) recipes+=(openai-codex) ;;

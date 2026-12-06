@@ -70,6 +70,9 @@ librsvg
 sdl3
 poppler
 jlcone-bin            x86_64
+# cc65's ca65 and ld65 (the 6502 assembler and linker) for console's ROMs
+# (~/Desktop/console), with odin and sdl3 above
+cc65
 
 # puter's own apps (src/): the Qt style, Sheet, Calculator, puter-windows
 puter-apps
