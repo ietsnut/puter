@@ -405,6 +405,10 @@ Terminal=false
 Categories=Development;Electronics;
 DESKTOP
 
+  # The clock: Amsterdam time, kept right over the internet.
+  sudo timedatectl set-timezone Europe/Amsterdam
+  sudo timedatectl set-ntp true
+
   on_bus bash -c "repo=$(printf %q "$repo"); $(declare -f settings); settings"
 }
 
