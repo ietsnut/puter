@@ -1,0 +1,78 @@
+# Save a pending roll, then supply outcomes to cover all passives.
+step 40
+tap a
+step 12
+tap a
+step 12
+tap a
+wait mode == ROLL && timer == 2 140
+save roll
+poke die 1
+wait mode == WALK 10
+expect steps == 4 && power == 1
+load roll
+poke hero 1 0 2 3
+poke die 6
+wait mode == WALK 10
+expect steps == 8 && power == 1
+load roll
+poke hero 2 1 0 3
+poke pos 0 1 2 3
+poke die 4
+wait mode == WALK 10
+expect steps == 6 && power == 1
+load roll
+poke hero 2 1 0 3
+poke die 4
+wait mode == WALK 10
+expect steps == 4 && power == 0
+load roll
+poke die 5
+wait mode == NEWS 480
+expect event == 2 && direction == 1
+wait turn == 1 500
+expect pos[0] == 3
+load roll
+poke hero 3 1 2 0
+poke die 5
+wait mode == NEWS 480
+expect event == 3 && direction == 0
+wait turn == 1 500
+expect pos[0] == 7
+load roll
+poke die 3
+wait mode == NEWS 220
+expect event == 1
+wait turn == 1 260
+expect pos[0] == 5
+# A full pan back from the final row to the starting row.
+load roll
+poke pos 40 0 0 0
+poke goal 1
+poke camera 1
+poke die 3
+wait turn == 1 260
+expect pos[0] == 43 && camera == 1
+wait camera == 26 200
+wait camera == 89 400
+expect turn == 1 && mode == READY
+# Early on Grave Bloom and a simultaneous direction chord in Echo.
+load roll
+poke trial 2
+poke die 2
+wait mode == INTRO 220
+step 10
+tap a
+step 8
+tap a
+expect mode == RESULT && won == 0
+load roll
+poke trial 1
+poke die 2
+wait mode == INTRO 220
+step 10
+tap a
+wait phase == 1 200
+step 8
+tap left+right
+expect mode == RESULT && won == 0

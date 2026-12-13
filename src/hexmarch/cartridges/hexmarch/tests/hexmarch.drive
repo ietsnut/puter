@@ -1,0 +1,86 @@
+# Full four-human game, using the same controller as the window.
+step 40
+tap b
+step 8
+expect timer == 1
+tap b
+step 10
+tap left
+expect people == 4
+tap a
+step 10
+tap right
+step 5
+tap a
+step 5
+tap a
+step 5
+tap a
+step 5
+tap a
+step 10
+expect hero[0] == 1 && hero[1] == 2 && hero[2] == 3 && hero[3] == 0
+expect mode == READY
+tap b
+step 8
+expect mode == INFO
+tap b
+step 8
+expect mode == READY
+tap right
+step 4
+expect small == 1
+let turns = 0
+while mode != WIN 120
+  wait (mode == READY && camera == goal && camX == goalX) || mode == INTRO || mode == WIN 1200
+  step 6
+  if mode == READY
+    tap a
+    wait mode == WALK 120
+    expect die >= 1 && die <= 6
+    if small
+      expect die <= 3
+    end
+    let turns = @turns + 1
+  end
+  if mode == INTRO
+    tap a
+    wait mode == PLAY 30
+    if trial == 1
+      wait cursor == 8 200
+      tap a
+    end
+    if trial == 0
+      wait phase == 1 300
+      step 6
+      tap a
+    end
+    if trial == 2
+      wait phase == 1 200
+      step 8
+      let i = 0
+      repeat 4
+        if sequence[@i] == 0
+          tap left
+        end
+        if sequence[@i] == 1
+          tap right
+        end
+        if sequence[@i] == 2
+          tap up
+        end
+        if sequence[@i] == 3
+          tap down
+        end
+        let i = @i + 1
+      end
+    end
+    expect mode == RESULT && won == 1
+  end
+end
+step 80
+expect pos[turn] == 44 && ranks[0] == turn
+print Hex March finished in {@turns} rolls. Winner seat {turn+1}
+tap a
+step 12
+expect mode == TITLE

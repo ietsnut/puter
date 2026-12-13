@@ -1,0 +1,104 @@
+diff --git a/README.md b/README.md
+index 7ea16db..9746837 100644
+--- a/README.md
++++ b/README.md
+@@ -3 +3 @@
+-A retro console of DIP chips, simulated first: a 65C02, 32 KB of RAM, an 8 KB ROM, a 1.79 MHz clock, a TMS9918A for
++A retro console of DIP chips, simulated first: a 65C02, 32 KB of RAM, an 8 or 16 KB ROM, a 1.79 MHz clock, a TMS9918A for
+@@ -10 +10 @@ The simulator is strict where a real board is: it counts what the chips wouldn't
+-| `cartridges/` | the game side. The kit games are written on at its top (`kit.inc`, `lib.inc`, `rom.cfg`); a folder a game, `battle/` (`battle.s`, its art `battle.png` and `battle.pairs`, `battle_art.py` which converts it, the pictures its look was agreed on `battle_mockup_*.png`, its tests in `tests/`); and each game's ROM, `battle.bin`, the cartridge you play (committed) |
++| `cartridges/` | [Hex March](cartridges/hexmarch/README.md) and Battle, their sources, tests and playable ROMs. Battle also uses the shared kit in `kit.inc` and `lib.inc`. |
+@@ -15,2 +15,2 @@ The simulator is strict where a real board is: it counts what the chips wouldn't
+-  `build/console` and the game's ROM, `cartridges/battle.bin`.
+-- Play: `build/console run cartridges/battle.bin`. Arrows the pad, `Z` B, `X` A, Return Start, right Shift Select, Esc quits.
++  `build/console` and both cartridges.
++- Play **Hex March** with `build/console run cartridges/hexmarch.bin` or **Battle** with `build/console run cartridges/battle.bin`. Arrows the pad, `Z` B, `X` A, Return Start, right Shift Select, Esc quits.
+@@ -22,0 +23,7 @@ The simulator is strict where a real board is: it counts what the chips wouldn't
++## Hex March
++
++A four-seat race to the last gate. Draft a mask, cast a winged die and cross the crypt.
++Stars open three short trials. Play alone against three CPU seats or pass the pad between up to four people.
++Use the arrows to choose, X to confirm and Z for rules. Before rolling, press up or down for free camera movement.
++The [cartridge notes](cartridges/hexmarch/README.md) describe the map, powers, controls and tests.
++
+@@ -109 +116 @@ there says what it expands to and costs. The kernel behind them is `cartridges/l
+-routines it uses. A game links with `cartridges/rom.cfg` (8 KB at `E000`). A new game is a folder
++routines it uses. The default linker script is `cartridges/rom.cfg` (8 KB at `E000`). A local `rom.cfg` beside the game takes precedence. A new game is a folder
+@@ -370,2 +377,3 @@ lines: 29,868 cycles, 59.92 Hz, of which the vertical blank is 70 lines (7,980 c
+-| `8000-DFFF` | nothing |
+-| `E000-FFFF` | ROM, 8 KB; the vectors at `FFFA` |
++| `8000-BFFF` | nothing |
++| `C000-DFFF` | lower half of a 16 KB cartridge, otherwise unmapped |
++| `E000-FFFF` | top 8 KB of either cartridge size, vectors at `FFFA` |
+@@ -406 +414 @@ the I/O sits in a page of memory, with a Z80 it would sit on its I/O ports, and
+-| ROM | 8 KB: the game, the cartridge | `/SEL1` |
++| ROM | 8 KB or 16 KB cartridge | `/SEL1` |
+@@ -450 +458 @@ CPU layer.
+-  - *Writes to ROM* and *accesses to nothing* (`8000-DFFF`, the unused I/O addresses).
++  - *Writes to ROM* and *accesses to nothing* (`8000-BFFF`, also `C000-DFFF` with an 8 KB cartridge, and unused I/O addresses).
+diff --git a/build.sh b/build.sh
+index 656ada8..a50807a 100755
+--- a/build.sh
++++ b/build.sh
+@@ -17 +17,3 @@ python3 cartridges/battle/battle_art.py
+-# Each game links with the kit's cartridges/rom.cfg (8 KB at E000). Then its names, for the harness (console drive,
++python3 cartridges/hexmarch/art.py
++
++# Each game can supply its own rom.cfg. Then its names, for the harness (console drive,
+@@ -21,0 +24,2 @@ for dir in cartridges/*/; do
++    cfg=cartridges/rom.cfg
++    [ ! -f "${dir}rom.cfg" ] || cfg="${dir}rom.cfg"
+@@ -24 +28 @@ for dir in cartridges/*/; do
+-    ld65 -C cartridges/rom.cfg -o "cartridges/$game.bin" "build/$game.o"
++    ld65 -C "$cfg" -o "cartridges/$game.bin" "build/$game.o"
+@@ -26 +30 @@ for dir in cartridges/*/; do
+-    ld65 -C cartridges/rom.cfg -o "build/$game.g.bin" -m "build/$game.map" -Ln "build/$game.lbl" --dbgfile "build/$game.dbg" "build/$game.o"
++    ld65 -C "$cfg" -o "build/$game.g.bin" -m "build/$game.map" -Ln "build/$game.lbl" --dbgfile "build/$game.dbg" "build/$game.o"
+diff --git a/src/budget.odin b/src/budget.odin
+index 0687431..dd54daf 100644
+--- a/src/budget.odin
++++ b/src/budget.odin
+@@ -144,0 +145,4 @@ cmd_budget :: proc(args: []string) -> int {
++			if strings.contains(string(cfg_data), "start = $C000, size = $4000") {
++				size *= 2
++				roomy, _ = strings.replace_all(string(cfg_data), "start = $C000, size = $4000", "start = $8000, size = $8000")
++			}
+@@ -185,0 +190 @@ budget_report :: proc(rom, game, origin: string, syms: ^Syms, frames: int, scrip
++		if data, err := os.read_entire_file(rom, context.allocator); err == nil {size = len(data); delete(data)}
+diff --git a/src/drive.odin b/src/drive.odin
+index 2f77e24..11855d1 100644
+--- a/src/drive.odin
++++ b/src/drive.odin
+@@ -151 +151 @@ mem_write :: proc(m: ^Machine, addr: int, v: u8) -> bool {
+-	case .ROM: m.rom[int(reg) % ROM_SIZE] = v
++	case .ROM: m.rom[reg] = v
+diff --git a/src/layers.odin b/src/layers.odin
+index fc1d3d6..5827df5 100644
+--- a/src/layers.odin
++++ b/src/layers.odin
+@@ -45,0 +46,5 @@ decode_65c02 :: proc(addr: u16) -> (Select, u16) {
++decode_16k :: proc(addr: u16) -> (Select, u16) {
++	if addr >= 0xC000 {return .ROM, addr - 0xC000}
++	return decode_65c02(addr)
++}
++
+@@ -49 +54 @@ ram_write :: proc(m: ^Machine, reg: u16, v: u8) {m.ram[reg & (RAM_SIZE - 1)] = v
+-rom_read :: proc(m: ^Machine, reg: u16) -> u8 {return m.rom[int(reg) & (ROM_SIZE - 1)]}
++rom_read :: proc(m: ^Machine, reg: u16) -> u8 {return m.rom[reg]}
+diff --git a/src/spine.odin b/src/spine.odin
+index 7984c30..04b60b6 100644
+--- a/src/spine.odin
++++ b/src/spine.odin
+@@ -68 +68 @@ Machine :: struct {
+-	rom:       [ROM_SIZE]u8,
++	rom:       [2 * ROM_SIZE]u8,
+@@ -115,2 +115,2 @@ machine_init :: proc(m: ^Machine, rom_path: string, cpu_hz: int) -> bool {
+-	if len(data) != ROM_SIZE {
+-		fmt.eprintfln("%s: %d bytes; a ROM is exactly %d", rom_path, len(data), ROM_SIZE)
++	if len(data) != ROM_SIZE && len(data) != 2 * ROM_SIZE {
++		fmt.eprintfln("%s: %d bytes; expected %d or 16384", rom_path, len(data), ROM_SIZE)
+@@ -132,0 +133,4 @@ machine_init :: proc(m: ^Machine, rom_path: string, cpu_hz: int) -> bool {
++	if len(data) == 2 * ROM_SIZE {
++		m.decode = decode_16k
++		m.layers[.ROM].name = "ROM, 16 KB"
++	}

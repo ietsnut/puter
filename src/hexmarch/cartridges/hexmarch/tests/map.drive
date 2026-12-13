@@ -1,0 +1,17 @@
+# Exercise both axes of manual scouting, clamp at both extremes, then pan home.
+step 40
+tap a
+step 10
+tap a
+step 20
+expect mode == READY && survey == 0
+tap up
+expect survey != 0
+hold up+right 260
+expect camera == 0 && camX == 44
+hold down+left 260
+expect camera == 103 && camX == 0
+tap a
+wait camera == goal && camX == goalX 200
+expect survey == 0 && mode == READY
+expect pos[0] == 0 && goal == 89 && goalX == 2

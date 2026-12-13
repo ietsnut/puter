@@ -1,0 +1,36 @@
+# One human, three automatically drafted computer seats.
+step 40
+tap a
+step 12
+tap a
+step 12
+expect people == 1
+expect hero[0] == 0 && hero[1] == 1 && hero[2] == 2 && hero[3] == 3
+let laps = 0
+while mode != WIN 80
+  wait mode == WIN || (turn == 0 && ((mode == READY && camera == goal && camX == goalX) || mode == INTRO)) 3500
+  step 6
+  if mode == READY
+    tap a
+    wait mode == WALK 160
+    let laps = @laps + 1
+  end
+  if mode == INTRO
+    tap a
+    wait mode == PLAY 30
+    if trial == 2
+      wait phase == 1 200
+      step 8
+      tap left+right
+    else
+      step 8
+      tap a
+    end
+    wait mode == RESULT 100
+  end
+end
+step 30
+expect pos[turn] == 44
+expect ranks[0] == turn
+expect @laps > 1
+print Single player race finished in {@laps} rounds

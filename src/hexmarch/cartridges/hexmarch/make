@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../.."
+mkdir -p build
+python3 cartridges/hexmarch/art.py
+ca65 -g -I build -o build/hexmarch.o cartridges/hexmarch/hexmarch.s
+ld65 -C cartridges/hexmarch/rom.cfg -o cartridges/hexmarch.bin -m build/hexmarch.map -Ln build/hexmarch.lbl --dbgfile build/hexmarch.dbg build/hexmarch.o
+grep -A6 '^Segment list' build/hexmarch.map
