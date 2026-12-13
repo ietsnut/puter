@@ -420,7 +420,7 @@ bystander:
  asl
  asl
  adc tmp2
- adc #HEAD0
+ adc #FIGURE0
  sta tmp2
  ldy wy
  lda #3
@@ -526,14 +526,33 @@ pawn:
  lda #88
  sta sy
 @float:
- lda frame
- jsr bob
- lsr
+ lda id
+ asl
+ asl
+ asl
+ asl
+ sta tmp
+ lda mode
+ cmp #WALK
+ bne @rest
+ jsr moving
+ beq @rest
+ ; Alternate the planted foot twice per span, settling at each landing.
+ lda camX
  clc
- adc sy
- sta sy
- jmp friend
+ adc camera
+ lsr
+ and #3
+ tax
+ lda gait,x
+ beq @rest
+ ora tmp
+ sta tmp
+ dec sy
+@rest:
+ jmp paint
 @out: rts
+gait: .byte 0,64,0,128
 
 ; A human can inspect the whole course, then snap back to their mask.
 surveyMap:

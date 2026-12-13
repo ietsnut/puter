@@ -68,6 +68,8 @@ reset:
  sta AW
  inc seed
  inc people
+ send walkers,$2800,1536
+ send sparks,$2e00,64
  send friends,$3800,512
  send diceSprites,$3a00,768
  send wings,$3d00,128
@@ -80,6 +82,12 @@ main:
  bit VC
  wai
  bit VC
+ ; Switch sprite tables during blank, in the same frame as the SAT.
+ ldx mode
+ lda banks,x
+ sta VC
+ lda #$86
+ sta VC
  vaddr $1b00
  ldx #0
 : lda sat,x
@@ -120,6 +128,7 @@ tick:
  jsr logic
  jsr actors
  jmp main
+banks: .byte 7,7,5,7,5,5,7,7,7,7,7
 rand:
  lda seed
  asl
@@ -462,6 +471,7 @@ friend:
  asl
  asl
  sta tmp
+paint:
  lda #1
  jsr layer
  ldx id
@@ -518,6 +528,11 @@ wisps:
  lda #176
  bra :++
 : lda #180
+: ldy mode
+ cpy #WIN
+ beq :+
+ clc
+ adc #16
 : sta tmp
  lda shades,x
  jsr layer

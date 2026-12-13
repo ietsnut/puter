@@ -32,7 +32,8 @@ CPU trials use a simulated result with a 144 in 256 chance of success.
 The game uses its own 65C02 startup, VDP renderer, controller polling, sound driver and game code.
 `art.py` draws the type, masks, scenery, dice and decorations from pixel designs and geometry using only the Python standard library.
 The board is generated into column-major RAM. The camera reads 24 by 23 tiles from that map between the status and action panels.
-A magnified four-layer sprite represents the active mask. Other masks use separate tile portraits so shared spaces respect the VDP's four-sprite limit.
+Each racer has a full-body map sprite with a standing pose and two walking poses. The card portraits use a separate sprite table.
+Stationary rivals use full-body tile art so shared spaces respect the VDP's four-sprite limit.
 
 From the repository root, `cartridges/hexmarch/make` builds just this ROM with Python and cc65.
 `./build.sh test` rebuilds the simulator and cartridges and runs the test suite.
